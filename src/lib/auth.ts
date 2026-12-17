@@ -5,7 +5,7 @@ import { readDb, updateDb, uid } from "./db";
 import type { User, Session } from "./types";
 
 const SESSION_COOKIE = "chatlume_session";
-const SESSION_DAYS = 30;
+const SESSION_DAYS = 365; // stay logged in for a year
 
 function getSecret(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
