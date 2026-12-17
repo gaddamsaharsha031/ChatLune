@@ -58,6 +58,7 @@ export class GeminiProvider implements AIProvider {
             ? { systemInstruction: { parts: [{ text: systemMsg.content }] } }
             : {}),
           generationConfig: { temperature: options?.temperature ?? 0.7 },
+          tools: [{ google_search: {} }],
         }),
         signal: options?.signal,
       });

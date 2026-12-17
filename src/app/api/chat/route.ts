@@ -7,6 +7,7 @@ import type { Message } from "@/lib/types";
 import type { ChatImage } from "@/lib/ai/types";
 import { readFile } from "fs/promises";
 import path from "path";
+import { generateImage } from "@/lib/ai/imageGen";
 
 export const maxDuration = 60;
 
@@ -151,13 +152,34 @@ export async function POST(req: NextRequest) {
           send({ type: "token", content: token });
         }
 
+        // Check for image generation requests in the response
+        const imageRequests = [...fullResponse.matchAll(/\[GENERATE_IMAGE:\s*([^\]]+)\]/g)].map(
+          (m) => m[1].trim()
+        );
+        const displayContent = fullResponse.replace(/\[GENERATE_IMAGE:\s*[^\]]+\]/g, "").trim();
+        const generatedImages: { type: "image"; url: string; mimeType: string }[] = [];
+
+        for (const imgPrompt of imageRequests.slice(0, 2)) {
+          try {
+            send({ type: "image_status", status: "generating" });
+            const img = await generateImage(imgPrompt);
+            if (img) {
+              generatedImages.push({ type: "image", url: img.url, mimeType: img.mimeType });
+              send({ type: "image", url: img.url, mimeType: img.mimeType });
+            }
+          } catch (imgErr) {
+            console.error("In-chat image generation failed:", imgErr);
+          }
+        }
+
         // Persist assistant message
         const assistantMsg: Message = {
           id: assistantId,
           role: "assistant",
-          content: fullResponse,
+          content: displayContent || fullResponse,
           createdAt: new Date().toISOString(),
           model: modelName,
+          ...(generatedImages.length ? { attachments: generatedImages } : {}),
         };
 
         await updateDb((d) => {

@@ -23,6 +23,8 @@ function ChatPageInner() {
   const [loading, setLoading] = useState(true);
   const [isGenerating, setIsGenerating] = useState(false);
   const [streamingContent, setStreamingContent] = useState("");
+  const [streamingImages, setStreamingImages] = useState<{ type: "image"; url: string; mimeType: string }[]>([]);
+  const [imageStatus, setImageStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   const bottomRef = useRef<HTMLDivElement>(null);
@@ -57,6 +59,8 @@ function ChatPageInner() {
       setError(null);
       setIsGenerating(true);
       setStreamingContent("");
+      setStreamingImages([]);
+      setImageStatus(null);
 
       // Optimistically add user message
       const tempUserMsg: Message = {
@@ -116,6 +120,11 @@ function ChatPageInner() {
               const event = JSON.parse(line.slice(5));
               if (event.type === "token") {
                 setStreamingContent((prev) => prev + event.content);
+              } else if (event.type === "image") {
+                setStreamingImages((prev) => [...prev, { type: "image", url: event.url, mimeType: event.mimeType }]);
+                setImageStatus(null);
+              } else if (event.type === "image_status") {
+                setImageStatus(event.status === "generating" ? "Generating image…" : null);
               } else if (event.type === "error") {
                 setError(event.message);
               } else if (event.type === "done") {
@@ -151,6 +160,8 @@ function ChatPageInner() {
       } finally {
         setIsGenerating(false);
         setStreamingContent("");
+        setStreamingImages([]);
+        setImageStatus(null);
         abortRef.current = null;
       }
     },
@@ -352,13 +363,14 @@ function ChatPageInner() {
                 onBookmark={m.role === "assistant" ? () => bookmarkMessage(m.id) : undefined}
               />
             ))}
-            {isGenerating && streamingContent && (
+            {isGenerating && (streamingContent || streamingImages.length || imageStatus) && (
               <MessageBubble
                 message={{
                   id: "streaming",
                   role: "assistant",
-                  content: streamingContent,
+                  content: streamingContent || (imageStatus ?? ""),
                   createdAt: new Date().toISOString(),
+                  ...(streamingImages.length ? { attachments: streamingImages } : {}),
                 }}
                 isStreaming
               />

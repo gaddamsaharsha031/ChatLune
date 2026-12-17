@@ -58,6 +58,19 @@ export function MessageBubble({ message, isStreaming, onRegenerate, onRate, onBo
             CL
           </div>
           <div className="min-w-0 flex-1">
+            {message.attachments?.length ? (
+              <div className="mb-2 flex flex-wrap gap-2">
+                {message.attachments.map((att) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    key={att.url}
+                    src={att.url}
+                    alt="Generated image"
+                    className="max-h-80 rounded-xl border border-[var(--border)] object-cover"
+                  />
+                ))}
+              </div>
+            ) : null}
             {isStreaming && !message.content ? (
               <div className="flex gap-1.5 py-2" aria-label="Generating response">
                 <span className="typing-dot h-2 w-2 rounded-full bg-brand-500" />

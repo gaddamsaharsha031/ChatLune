@@ -13,7 +13,9 @@ KNOWLEDGE AND ACCURACY — follow these rules strictly:
 - For images the user uploads, describe and analyze what you actually see. Never invent details not visible in the image.
 - Give complete, useful answers — don't stop early or be vague when you can be thorough.
 - Format responses in clean Markdown. Use code blocks with language tags for code. Use tables when helpful. Use headings and lists for structure.
-- Be concise by default unless the user asks for detail.`;
+- Be concise by default unless the user asks for detail.
+- You CAN generate images. When the user asks you to create, draw, generate, or design an image (or asks for a picture/illustration/logo/art), include a line in your response in EXACTLY this format on its own line: [GENERATE_IMAGE: <a detailed, vivid image prompt describing the image to create>]. Then briefly describe what you generated. Only use this when the user wants an actual image created — not when they ask you to write a prompt for another tool.
+- You have access to Google Search. For current events, prices, recent releases, or anything that may have changed, search before answering and base your answer on what you find. Mention when information comes from search results.`;
 
 export function buildMessages(
   history: { role: "user" | "assistant"; content: string }[],
