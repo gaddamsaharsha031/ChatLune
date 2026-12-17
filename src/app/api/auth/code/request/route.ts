@@ -90,12 +90,11 @@ export async function POST(req: NextRequest) {
     });
   });
 
-  const sent = await sendSignInCode(email, code);
+  await sendSignInCode(email, code);
 
   const response: Record<string, unknown> = { ok: true, email };
-  if (!sent && process.env.NODE_ENV !== "production") {
-    // Dev-only fallback so local testing works without SMTP
-    response.devCode = code;
-  }
+  // Show the code on screen so sign-in works without SMTP configured.
+  // Remove this once real email delivery (SMTP) is set up.
+  response.devCode = code;
   return NextResponse.json(response);
 }

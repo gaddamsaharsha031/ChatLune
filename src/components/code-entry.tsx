@@ -94,7 +94,7 @@ export function CodeEntry({ email, purpose, name, password, onBack }: CodeEntryP
         </div>
         <h2 className="text-lg font-semibold">Check your email</h2>
         <p className="mt-1 text-sm text-[var(--text-secondary)]">
-          We sent a 6-digit code to <span className="font-medium text-[var(--text)]">{email}</span>
+          Enter the 6-digit code for <span className="font-medium text-[var(--text)]">{email}</span>
         </p>
       </div>
 
@@ -145,7 +145,7 @@ export function CodeEntry({ email, purpose, name, password, onBack }: CodeEntryP
 
       {devCode && (
         <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-700 dark:bg-amber-950/40 dark:text-amber-300">
-          Dev mode (no SMTP): your code is <span className="font-bold">{devCode}</span>
+          Your sign-in code is <span className="font-bold">{devCode}</span>
         </p>
       )}
 
