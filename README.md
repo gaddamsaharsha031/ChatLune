@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ChatLume Assistant
 
-## Getting Started
+A premium AI assistant platform — chat, writing, study, coding help, and more. Purple-themed, dark/light mode, mobile responsive.
 
-First, run the development server:
+## Quick start
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open http://localhost:3000 — you can chat as a guest immediately.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## AI provider setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The app uses a modular provider layer (`src/lib/ai/`). Default is **Ollama** (local, no API key):
 
-## Learn More
+```bash
+# Install Ollama: https://ollama.com
+ollama pull llama3.1
+ollama serve   # if not already running
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Using Google Gemini instead
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Get a free key at https://aistudio.google.com
+2. Copy `.env.example` to `.env` and set:
+   ```
+   AI_PROVIDER=gemini
+   GEMINI_API_KEY=your_key_here
+   GEMINI_MODEL=gemini-2.0-flash
+   ```
+3. Restart the dev server. The key stays server-side only — never exposed to the browser.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Environment variables
 
-## Deploy on Vercel
+| Variable | Purpose |
+|---|---|
+| `AUTH_SECRET` | JWT session signing (required in production) |
+| `AI_PROVIDER` | `ollama` or `gemini` |
+| `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | Ollama endpoint and model |
+| `GEMINI_API_KEY` / `GEMINI_MODEL` | Gemini credentials (server-only) |
+| `FALLBACK_AI_PROVIDER` | Optional fallback if primary fails |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Features (Phase 1)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- AI chat with streaming responses, stop/retry/regenerate
+- Markdown rendering, syntax-highlighted code blocks, copy buttons
+- Conversation management: create, search, rename, delete
+- Guest mode + email/password auth (sign-up, login, logout, password reset)
+- Settings: profile, theme, AI preferences
+- Dark/light/system theme
+- Modular AI provider layer with fallback support
+- Accuracy-focused system prompt (no invented facts, honest about uncertainty)
+
+## Development
+
+```bash
+npm run dev      # dev server
+npm run build    # production build
+npm run lint     # eslint
+npm test         # vitest unit tests
+```
+
+Data is stored in `data/db.json` (gitignored) — swap for a real database before production.
