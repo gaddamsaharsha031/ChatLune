@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomInt } from "crypto";
 import { readDb, updateDb } from "@/lib/db";
 import { findUserByEmail, hashPassword } from "@/lib/auth";
-import { sendSignInCode, emailConfigured } from "@/lib/email";
+import { sendSignInCode } from "@/lib/email";
 
 const CODE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const RESEND_COOLDOWN_MS = 30 * 1000; // 30 seconds
@@ -92,10 +92,5 @@ export async function POST(req: NextRequest) {
 
   await sendSignInCode(email, code);
 
-  const response: Record<string, unknown> = { ok: true, email };
-  // Fallback: show the code on screen only when email delivery isn't configured
-  if (!emailConfigured()) {
-    response.devCode = code;
-  }
-  return NextResponse.json(response);
+  return NextResponse.json({ ok: true, email });
 }
