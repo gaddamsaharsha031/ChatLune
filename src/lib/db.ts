@@ -2,7 +2,11 @@ import fs from "fs";
 import path from "path";
 import type { Database } from "./types";
 
-const DATA_DIR = path.join(process.cwd(), "data");
+// Vercel serverless has a read-only filesystem — use /tmp there.
+// Note: /tmp is ephemeral, so data resets between deployments/instances on Vercel.
+const DATA_DIR = process.env.VERCEL
+  ? "/tmp/chatlume-data"
+  : path.join(process.cwd(), "data");
 const DB_PATH = path.join(DATA_DIR, "db.json");
 
 const EMPTY_DB: Database = {

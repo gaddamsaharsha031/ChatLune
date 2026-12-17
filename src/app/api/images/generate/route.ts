@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { uid } from "@/lib/db";
+import { uploadsDir, uploadUrl } from "@/lib/uploads";
 import { writeFile, mkdir } from "fs/promises";
 import path from "path";
 
@@ -65,12 +66,12 @@ export async function POST(req: NextRequest) {
   const { data: b64, mimeType } = imagePart.inlineData;
   const ext = mimeType?.includes("png") ? "png" : mimeType?.includes("webp") ? "webp" : "jpg";
   const filename = `gen-${uid()}.${ext}`;
-  const dir = path.join(process.cwd(), "public", "uploads");
+  const dir = uploadsDir();
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, filename), Buffer.from(b64, "base64"));
 
   return NextResponse.json({
-    url: `/uploads/${filename}`,
+    url: uploadUrl(filename),
     prompt: prompt.trim(),
   });
 }
