@@ -56,7 +56,8 @@ export async function POST(req: NextRequest) {
   });
 
   let user;
-  if (record.purpose === "signup") {
+  const existingUser = await findUserByEmail(email);
+  if (record.purpose === "signup" && !existingUser) {
     const name = record.name || email.split("@")[0];
     const passwordHash = record.passwordHash || "";
     user = await createUser(email, name, passwordHash);
@@ -65,7 +66,9 @@ export async function POST(req: NextRequest) {
       if (u) u.provider = "email";
     });
   } else {
-    user = await findUserByEmail(email);
+    // Login — or signup for an email that already has an account:
+    // always land on the SAME existing account.
+    user = existingUser;
     if (!user) {
       return NextResponse.json({ error: "Account not found." }, { status: 404 });
     }
