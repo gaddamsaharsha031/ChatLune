@@ -9,7 +9,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
   const { id, messageId } = await params;
   const body = await req.json();
 
-  const db = readDb();
+  const db = await readDb();
   const convo = db.conversations.find(
     (c) => c.id === id && c.userId === (user?.id ?? null)
   );
@@ -29,7 +29,7 @@ export async function PATCH(req: NextRequest, { params }: Params) {
     msg.bookmarked = body.bookmarked;
   }
 
-  updateDb((d) => {
+  await updateDb((d) => {
     const c = d.conversations.find((x) => x.id === id);
     const m = c?.messages.find((x) => x.id === messageId);
     if (m) {

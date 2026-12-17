@@ -40,7 +40,7 @@ export async function createSession(userId: string): Promise<string> {
     Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000
   ).toISOString();
 
-  updateDb((db) => {
+  await updateDb((db) => {
     db.sessions.push({ token, userId, expiresAt });
   });
 
@@ -60,7 +60,7 @@ export async function destroySession(): Promise<void> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (token) {
-    updateDb((db) => {
+    await updateDb((db) => {
       db.sessions = db.sessions.filter((s) => s.token !== token);
     });
   }
@@ -76,7 +76,7 @@ export async function getCurrentUser(): Promise<User | null> {
     const { payload } = await jwtVerify(token, getSecret());
     const userId = payload.userId as string;
 
-    const db = readDb();
+    const db = await readDb();
     const session = db.sessions.find(
       (s: Session) => s.token === token && new Date(s.expiresAt) > new Date()
     );
@@ -88,17 +88,19 @@ export async function getCurrentUser(): Promise<User | null> {
   }
 }
 
-export function findUserByEmail(email: string): User | undefined {
-  return readDb().users.find(
+export async function findUserByEmail(
+  email: string
+): Promise<User | undefined> {
+  return (await readDb()).users.find(
     (u) => u.email.toLowerCase() === email.toLowerCase()
   );
 }
 
-export function createUser(
+export async function createUser(
   email: string,
   name: string,
   passwordHash: string
-): User {
+): Promise<User> {
   const user: User = {
     id: uid(),
     email: email.toLowerCase(),
@@ -106,7 +108,7 @@ export function createUser(
     passwordHash,
     createdAt: new Date().toISOString(),
   };
-  updateDb((db) => {
+  await updateDb((db) => {
     db.users.push(user);
   });
   return user;

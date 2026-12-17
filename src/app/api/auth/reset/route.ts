@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Email is required." }, { status: 400 });
     }
 
-    const user = findUserByEmail(email);
+    const user = await findUserByEmail(email);
     // Always return success to avoid leaking which emails are registered
     if (!user) {
       return NextResponse.json({ ok: true });
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     const token = uid();
     const expiresAt = new Date(Date.now() + 60 * 60 * 1000).toISOString(); // 1 hour
 
-    updateDb((db) => {
+    await updateDb((db) => {
       db.passwordResets.push({ token, userId: user.id, expiresAt, used: false });
     });
 

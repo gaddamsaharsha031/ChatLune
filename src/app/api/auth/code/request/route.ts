@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
   }
 
-  const existing = findUserByEmail(email);
+  const existing = await findUserByEmail(email);
 
   if (purpose === "login" && !existing) {
     return NextResponse.json(
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Rate limit: one code per 30s per email
-  const db = readDb();
+  const db = await readDb();
   const lastSent = db.emailCodes
     .filter((c) => c.email === email)
     .map((c) => new Date(c.expiresAt).getTime() - CODE_TTL_MS)
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
   const code = String(randomInt(100000, 999999));
   const expiresAt = new Date(Date.now() + CODE_TTL_MS).toISOString();
 
-  updateDb((d) => {
+  await updateDb((d) => {
     // Replace any existing codes for this email
     d.emailCodes = d.emailCodes.filter((c) => c.email !== email);
     d.emailCodes.push({

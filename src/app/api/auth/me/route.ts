@@ -41,7 +41,7 @@ export async function PATCH(req: NextRequest) {
   }
 
   let updated: import("@/lib/types").User | undefined;
-  updateDb((db) => {
+  await updateDb((db) => {
     const u = db.users.find((x) => x.id === user.id);
     if (!u) return;
     if (updates.name) u.name = updates.name;

@@ -50,11 +50,11 @@ export async function POST(req: NextRequest) {
   const email = userInfo.email.toLowerCase();
   const name = userInfo.displayName || email.split("@")[0];
 
-  let user = findUserByEmail(email);
+  let user = await findUserByEmail(email);
   if (!user) {
     const randomHash = await hashPassword(uid() + uid());
-    user = createUser(email, name, randomHash);
-    updateDb((db) => {
+    user = await createUser(email, name, randomHash);
+    await updateDb((db) => {
       const u = db.users.find((x) => x.id === user!.id);
       if (u) u.provider = "google";
     });

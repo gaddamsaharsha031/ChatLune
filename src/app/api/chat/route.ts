@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  const db = readDb();
+  const db = await readDb();
   const convo = db.conversations.find(
     (c) => c.id === conversationId && c.userId === (user?.id ?? null)
   );
@@ -160,7 +160,7 @@ export async function POST(req: NextRequest) {
           model: modelName,
         };
 
-        updateDb((d) => {
+        await updateDb((d) => {
           const c = d.conversations.find((x) => x.id === convo.id);
           if (c) {
             c.messages.push(assistantMsg);
@@ -176,7 +176,7 @@ export async function POST(req: NextRequest) {
         if (err instanceof Error && err.name === "AbortError") {
           // Client disconnected / stopped — still save partial response
           if (fullResponse) {
-            updateDb((d) => {
+            await updateDb((d) => {
               const c = d.conversations.find((x) => x.id === convo.id);
               if (c) {
                 c.messages.push({

@@ -24,26 +24,26 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Enter the 6-digit code from your email." }, { status: 400 });
   }
 
-  const db = readDb();
+  const db = await readDb();
   const record = db.emailCodes.find((c) => c.email === email);
 
   if (!record) {
     return NextResponse.json({ error: "No code requested for this email. Request a new one." }, { status: 400 });
   }
   if (new Date(record.expiresAt) < new Date()) {
-    updateDb((d) => {
+    await updateDb((d) => {
       d.emailCodes = d.emailCodes.filter((c) => c.email !== email);
     });
     return NextResponse.json({ error: "Code expired. Request a new one." }, { status: 400 });
   }
   if (record.attempts >= MAX_ATTEMPTS) {
-    updateDb((d) => {
+    await updateDb((d) => {
       d.emailCodes = d.emailCodes.filter((c) => c.email !== email);
     });
     return NextResponse.json({ error: "Too many attempts. Request a new code." }, { status: 429 });
   }
   if (hashCode(code) !== record.codeHash) {
-    updateDb((d) => {
+    await updateDb((d) => {
       const c = d.emailCodes.find((x) => x.email === email);
       if (c) c.attempts += 1;
     });
@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   }
 
   // Success — remove code
-  updateDb((d) => {
+  await updateDb((d) => {
     d.emailCodes = d.emailCodes.filter((c) => c.email !== email);
   });
 
@@ -59,13 +59,13 @@ export async function POST(req: NextRequest) {
   if (record.purpose === "signup") {
     const name = record.name || email.split("@")[0];
     const passwordHash = record.passwordHash || "";
-    user = createUser(email, name, passwordHash);
-    updateDb((d) => {
+    user = await createUser(email, name, passwordHash);
+    await updateDb((d) => {
       const u = d.users.find((x) => x.id === user!.id);
       if (u) u.provider = "email";
     });
   } else {
-    user = findUserByEmail(email);
+    user = await findUserByEmail(email);
     if (!user) {
       return NextResponse.json({ error: "Account not found." }, { status: 404 });
     }

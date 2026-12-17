@@ -5,7 +5,7 @@ import type { Conversation } from "@/lib/types";
 
 export async function GET() {
   const user = await getCurrentUser();
-  const db = readDb();
+  const db = await readDb();
   const convos = db.conversations
     .filter((c) => c.userId === (user?.id ?? null))
     .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
@@ -35,7 +35,7 @@ export async function POST(req: NextRequest) {
     messages: [],
   };
 
-  updateDb((db) => {
+  await updateDb((db) => {
     db.conversations.push(convo);
   });
 

@@ -12,7 +12,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
     }
 
-    const db = readDb();
+    const db = await readDb();
     const reset = db.passwordResets.find(
       (r) => r.token === token && !r.used && new Date(r.expiresAt) > new Date()
     );
@@ -21,7 +21,7 @@ export async function POST(req: NextRequest) {
     }
 
     const passwordHash = await hashPassword(password);
-    updateDb((d) => {
+    await updateDb((d) => {
       const user = d.users.find((u) => u.id === reset.userId);
       if (user) user.passwordHash = passwordHash;
       const r = d.passwordResets.find((x) => x.token === token);
